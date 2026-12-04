@@ -1,11 +1,15 @@
+<div align="center">
+
 # Bilibili-Anime4K
 
 给 B 站普通视频、番剧，以及其他网站里可见的播放器加一层 Anime4K WebGL 实时画质增强。
 
-![Tampermonkey](https://img.shields.io/badge/Tampermonkey-3.1.2-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
+![Greasy Fork Version](https://img.shields.io/greasyfork/v/608981-bilibili-anime4k)
 
 ![预览效果](docs/panel.webp)
+
+</div>
 
 ## 功能
 
@@ -27,12 +31,14 @@
 ### 一键安装
 
 - 脚本仅在B站激活:  
-  [点击安装 Bilibili-Anime4K.user.js](https://raw.githubusercontent.com/PYPTsca/Bilibili-Anime4K/main/Bilibili-Anime4K.user.js)
+  [Github源](https://raw.githubusercontent.com/PYPTsca/Bilibili-Anime4K/main/Bilibili-Anime4K.user.js)  
+  [Greasy Fork源](https://greasyfork.org/zh-CN/scripts/608981-bilibili-anime4k)
 
 - 在所有网站激活:  
-  [点击安装 ALL-Anime4K.user.js](https://raw.githubusercontent.com/PYPTsca/Bilibili-Anime4K/main/ALL-Anime4K.user.js)
+  [Github源](https://raw.githubusercontent.com/PYPTsca/Bilibili-Anime4K/main/ALL-Anime4K.user.js)  
+  [Greasy Fork源](https://greasyfork.org/zh-CN/scripts/608983-all-anime4k)
 
-点击后会跳转Tampermonkey安装页，确认即可。脚本支持自动检查更新。
+点击后跳转Tampermonkey安装页，确认安装。脚本支持自动检查更新。
 
 ## 使用
 
@@ -145,9 +151,9 @@ node tools/test-runner.mjs
 
 它会启动本地静态服务器，依次加载：
 
-- `/video?...&bilia4k-test-profile=video`：B 站普通视频 profile (bpx 假播放器) 
+- `/video?...&bilia4k-test-profile=video`：B 站普通视频 profile (bpx 假播放器)
 - `/bangumi/play/ep1?...&bilia4k-test-profile=bangumi`：番剧 profile
-- `/video?...`：其他站点 profile (同一个 bpx 假播放器，验证域名配置) 
+- `/video?...`：其他站点 profile (同一个 bpx 假播放器，验证域名配置)
 - `/generic`：无 bpx 类的通用 `<video>`，验证任意站点路径、固定 UI、原生控件提示、滚动跟随
 - 再次加载视频页与站点页，验证按 profile / 按域名持久化
 
@@ -175,8 +181,8 @@ ffmpeg -y -f lavfi -i "testsrc2=size=1280x720:rate=24:duration=6" `
 
 ## 致谢
 
-- [bloc97/Anime4K](https://github.com/bloc97/Anime4K)：算法与 GLSL 管线 (MIT) 
-- [net2cn/Bilibili_Anime4K](https://github.com/net2cn/Bilibili_Anime4K)：B 站用户脚本基线 (MIT) 
+- [bloc97/Anime4K](https://github.com/bloc97/Anime4K)：算法与 GLSL 管线 (MIT)
+- [net2cn/Bilibili_Anime4K](https://github.com/net2cn/Bilibili_Anime4K)：B 站用户脚本基线 (MIT)
 
 ## 许可证
 
