@@ -4,7 +4,7 @@
 
 给 B 站普通视频、番剧，以及其他网站里可见的播放器加一层 Anime4K WebGL 实时画质增强。
 
-![License](https://img.shields.io/badge/license-MIT-blue)
+![GitHub License](https://img.shields.io/github/license/PYPTsca/Bilibili-Anime4k)
 ![Greasy Fork Version](https://img.shields.io/greasyfork/v/608981-bilibili-anime4k)
 
 ![预览效果](docs/panel.webp)
