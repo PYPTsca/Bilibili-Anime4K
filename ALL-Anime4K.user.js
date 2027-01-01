@@ -7,7 +7,7 @@
 // @downloadURL  https://raw.githubusercontent.com/PYPTsca/Bilibili-Anime4K/main/ALL-Anime4K.user.js
 // @updateURL    https://raw.githubusercontent.com/PYPTsca/Bilibili-Anime4K/main/ALL-Anime4K.user.js
 // @author       PYPTsca, net2cn, bloc97 and Anime4K contributors
-// @version      3.1.3
+// @version      3.1.5
 // @description  在任意网站的视频播放器上启用 Anime4K WebGL 实时画质增强，支持 A/B/C 模式、次要模式、S–UL 质量档位与按域名保存配置。
 // @description:en  Real-time Anime4K WebGL enhancement for any video player, with A/B/C modes and per-domain profiles.
 // @copyright    2019 bloc97 (Anime4K); net2cn (Bilibili_Anime4K); 2026 PYPTsca
@@ -27,7 +27,7 @@
     // 0. 环境检查
     // ---------------------------------------------------------------------------
 
-    const VERSION = "3.1.2";
+    const VERSION = "3.1.5";
     const TEST_MODE = /[?&]bilia4k-test=1(?:&|$)/.test(location.search);
     const UI_HOST_ATTR = "data-bilia4k-ui";
 
@@ -116,9 +116,13 @@
     // ---------------------------------------------------------------------------
 
     const STORAGE_KEY = "bilia4k.config.v3";
-    const PROFILE_KEYS = ["video", "bangumi"];
+    const PROFILE_KEYS = ["video", "bangumi", "movie"];
     const SITE_PREFIX = "site:";
-    const PROFILE_LABEL = { video: "普通视频", bangumi: "番剧" };
+    const PROFILE_LABEL = {
+        video: "普通视频",
+        bangumi: "番剧",
+        movie: "电影",
+    };
     const MODE_LABEL = { A: "A", B: "B", C: "C" };
     const SECONDARY_LABEL = { none: "无", A: "A", B: "B", C: "C" };
     const VARIANT_LABEL = { S: "S", M: "M", L: "L", VL: "VL", UL: "UL" };
@@ -278,6 +282,7 @@
                     if (
                         key === "video" ||
                         key === "bangumi" ||
+                        key === "movie" ||
                         key.indexOf(SITE_PREFIX) === 0
                     ) {
                         keys.add(key);
@@ -316,10 +321,16 @@
             const forced = new URLSearchParams(location.search).get(
                 "bilia4k-test-profile",
             );
-            if (forced === "video" || forced === "bangumi") return forced;
+            if (PROFILE_KEYS.includes(forced)) return forced;
         }
         if (host === "www.bilibili.com") {
-            return path.indexOf("/bangumi/") === 0 ? "bangumi" : "video";
+            if (path.indexOf("/bangumi/") === 0) {
+                return new URLSearchParams(location.search).get("theme") ===
+                    "movie"
+                    ? "movie"
+                    : "bangumi";
+            }
+            return "video";
         }
         if (host === "player.bilibili.com") {
             const q = new URLSearchParams(location.search);
@@ -331,8 +342,7 @@
     }
 
     function profileLabel(profile) {
-        if (profile === "bangumi") return "番剧";
-        if (profile === "video") return "普通视频";
+        if (PROFILE_LABEL[profile]) return PROFILE_LABEL[profile];
         if (profile.indexOf(SITE_PREFIX) === 0) {
             return "其他网站 · " + profile.slice(SITE_PREFIX.length);
         }
@@ -1549,6 +1559,32 @@ void main() {
         font-size: 12px;
     }
 
+    .enable-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+    }
+
+    .temp-btn {
+        border: 1px solid #3a3a3a;
+        border-radius: 5px;
+        background: #111;
+        color: #b9b9b9;
+        font: inherit;
+        font-size: 11px;
+        line-height: 20px;
+        padding: 0 7px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .temp-btn:hover,
+    .temp-btn.on {
+        border-color: #8a8a8a;
+        color: #fff;
+    }
+
     .labline {
         display: flex;
         align-items: baseline;
@@ -1828,7 +1864,7 @@ void main() {
     </button>
     <div class="panel" role="dialog" aria-label="Anime4K 设置">
         <div class="head">
-            <span class="brand">Anime4K</span><span class="ver">v3.1.2</span>
+            <span class="brand">Anime4K</span><span class="ver">v3.1.5</span>
             <button class="close" type="button" title="关闭">×</button>
         </div>
         <div class="subhead">
@@ -1837,9 +1873,16 @@ void main() {
         </div>
         <div class="row">
             <span class="lab">启用滤镜</span>
-            <label class="sw"
-                ><input type="checkbox" data-k="enabled" /><i></i
-            ></label>
+            <div class="enable-actions">
+                <button
+                    class="temp-btn"
+                    type="button"
+                    title="仅为当前视频启用，不保存配置；切换视频或刷新后失效"
+                >临时启用</button>
+                <label class="sw"
+                    ><input type="checkbox" data-k="enabled" /><i></i
+                ></label>
+            </div>
         </div>
         <div class="row col">
             <div class="labline">
@@ -2087,6 +2130,7 @@ void main() {
             this.wrap = this.shadow.querySelector(".wrap");
             this.btn = this.shadow.querySelector(".btn");
             this.panel = this.shadow.querySelector(".panel");
+            this.tempBtn = this.shadow.querySelector(".temp-btn");
             this.warnEl = this.shadow.querySelector(".warnline");
             this.statsChip = this.shadow.querySelector(".stats-chip");
             this.tip = this.shadow.querySelector(".tip");
@@ -2158,6 +2202,10 @@ void main() {
                     this.controller.reset();
                     this.toast("已恢复默认");
                 });
+            this.tempBtn.addEventListener("click", () => {
+                const enabled = this.controller.toggleTemporary();
+                this.toast(enabled ? "已临时启用，仅此视频生效" : "已取消临时启用");
+            });
 
             this.panel.addEventListener("pointerdown", (e) =>
                 e.stopPropagation(),
@@ -2489,11 +2537,11 @@ void main() {
 
             this.wrap.classList.toggle(
                 "on",
-                !!(cfg.enabled && !status.blocked),
+                !!(status.enabled && !status.blocked),
             );
             this.wrap.classList.toggle(
                 "off",
-                !(cfg.enabled && !status.blocked),
+                !(status.enabled && !status.blocked),
             );
             this.wrap.classList.toggle(
                 "warn",
@@ -2510,8 +2558,17 @@ void main() {
             profEl.title = profileTitle(this.controller.profile);
             const stateChip = this.shadow.querySelector(".state");
             if (status.blocked) stateChip.textContent = "已暂停";
-            else stateChip.textContent = cfg.enabled ? "已启用" : "已关闭";
-            stateChip.classList.toggle("on", !!cfg.enabled && !status.blocked);
+            else if (status.temporaryEnabled)
+                stateChip.textContent = "临时启用";
+            else stateChip.textContent = status.enabled ? "已启用" : "已关闭";
+            stateChip.classList.toggle(
+                "on",
+                !!status.enabled && !status.blocked,
+            );
+            this.tempBtn.classList.toggle("on", status.temporaryEnabled);
+            this.tempBtn.textContent = status.temporaryEnabled
+                ? "取消临时"
+                : "临时启用";
 
             const setCheck = (key, val) => {
                 const input = this.shadow.querySelector(
@@ -2598,6 +2655,9 @@ void main() {
         constructor() {
             this.settings = new Settings();
             this.profile = this.settings.profile;
+            this.tempEnabled = false;
+            this.tempVideo = null;
+            this.tempUrl = location.href;
             this.video = null;
             this.wrap = null;
             this.uiRoot = null;
@@ -2711,6 +2771,25 @@ void main() {
             return this.settings.current;
         }
 
+        isEnabled() {
+            return this.tempEnabled || this.config.enabled;
+        }
+
+        clearTemporary() {
+            this.tempEnabled = false;
+            this.tempVideo = null;
+        }
+
+        toggleTemporary() {
+            this.tempEnabled = !this.tempEnabled;
+            this.tempVideo = this.tempEnabled ? this.video : null;
+            this.tempUrl = location.href;
+            if (this.isEnabled()) this.ensureStarted();
+            else this.stopFilter();
+            if (this.ui) this.ui.refresh();
+            return this.tempEnabled;
+        }
+
         status() {
             const cfg = this.config;
             return {
@@ -2720,7 +2799,8 @@ void main() {
                 domain: location.hostname || "",
                 nativeControls: this.nativeControls,
                 attached: !!this.video,
-                enabled: cfg.enabled,
+                enabled: this.isEnabled(),
+                temporaryEnabled: this.tempEnabled,
                 active: this.active,
                 blocked: this.blocked,
                 showStats: cfg.showStats,
@@ -2767,19 +2847,17 @@ void main() {
 
         update(patch, opts) {
             const refresh = !opts || opts.refresh !== false;
-            const before = Object.assign({}, this.config);
+            const wasEnabled = this.isEnabled();
             this.settings.update(patch);
             const after = this.config;
+            const enabled = this.isEnabled();
 
-            if (
-                patch.enabled !== undefined &&
-                before.enabled !== after.enabled
-            ) {
-                if (after.enabled) this.ensureStarted();
+            if (wasEnabled !== enabled) {
+                if (enabled) this.ensureStarted();
                 else this.stopFilter();
             }
             if (this.renderer) this.renderer.configure(after);
-            if ("forceHdr" in patch && after.enabled) {
+            if ("forceHdr" in patch && enabled) {
                 const wasBlocked = this.blocked;
                 this.checkBlocked();
                 if (this.blocked && !wasBlocked) this.stopFilter();
@@ -2796,15 +2874,16 @@ void main() {
         }
 
         toggle() {
-            this.update({ enabled: !this.config.enabled });
+            this.update({ enabled: !this.isEnabled() });
         }
 
         reset() {
+            this.clearTemporary();
             this.settings.reset();
             this.perfScale = 1;
             this.perfStrikes = 0;
             if (this.renderer) this.renderer.configure(this.config);
-            if (this.config.enabled) this.ensureStarted();
+            if (this.isEnabled()) this.ensureStarted();
             else this.stopFilter();
             if (this.ui) {
                 this.ui.refresh();
@@ -2841,6 +2920,15 @@ void main() {
 
         scan() {
             if (document.hidden) return;
+            if (
+                this.tempEnabled &&
+                (location.href !== this.tempUrl || this.video !== this.tempVideo)
+            ) {
+                this.clearTemporary();
+                if (this.isEnabled()) this.ensureStarted();
+                else this.stopFilter();
+                if (this.ui) this.ui.refresh();
+            }
             const profile = detectProfile();
             if (profile !== this.profile || profile !== this.settings.profile) {
                 this.profile = profile;
@@ -2868,7 +2956,7 @@ void main() {
             this.perfScale = 1;
             this.perfStrikes = 0;
             if (this.renderer) this.renderer.configure(this.config);
-            if (this.config.enabled) this.ensureStarted();
+            if (this.isEnabled()) this.ensureStarted();
             if (this.ui) this.ui.refresh();
         }
 
@@ -2947,7 +3035,7 @@ void main() {
                 this.onViewportChange,
             );
 
-            if (this.config.enabled) this.ensureStarted();
+            if (this.isEnabled()) this.ensureStarted();
             this.layout();
         }
 
@@ -2969,6 +3057,8 @@ void main() {
                 video.addEventListener(type, fn);
                 this.videoListeners.push([type, fn]);
             };
+            add("loadstart", () => this.onVideoLoad());
+            add("emptied", () => this.onVideoLoad());
             add("loadedmetadata", this.onLoadedMetadata);
             add("resize", this.onVideoResize);
             add("seeked", this.onSeeked);
@@ -2983,9 +3073,16 @@ void main() {
             this.videoListeners = [];
         }
 
+        onVideoLoad() {
+            if (!this.tempEnabled) return;
+            this.clearTemporary();
+            if (!this.isEnabled()) this.stopFilter();
+            if (this.ui) this.ui.refresh();
+        }
+
         onLoadedMetadata() {
             this.layout(true);
-            if (this.config.enabled) this.ensureStarted();
+            if (this.isEnabled()) this.ensureStarted();
         }
 
         onVideoResize() {
@@ -3023,6 +3120,7 @@ void main() {
         }
 
         detach() {
+            this.clearTemporary();
             this.stopFilter();
             this.unbindVideo();
             if (this.ro) {
@@ -3155,7 +3253,7 @@ void main() {
             this.qualityLabel = label;
             this.hdr = hdr;
             if (this.video.videoHeight) this.layout();
-            if (this.config.enabled) {
+            if (this.isEnabled()) {
                 const wasBlocked = this.blocked;
                 this.checkBlocked();
                 if (this.blocked && !wasBlocked) this.stopFilter();
@@ -3274,7 +3372,7 @@ void main() {
             if (
                 !this.video ||
                 !this.renderer ||
-                !this.config.enabled ||
+                !this.isEnabled() ||
                 this.blocked
             )
                 return;
