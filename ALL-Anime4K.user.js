@@ -1871,6 +1871,8 @@ void main() {
             <span class="chip prof">普通视频</span>
             <span class="chip state">已关闭</span>
         </div>
+        <div class="warnline"></div>
+        <div class="toast"></div>
         <div class="row">
             <span class="lab">启用滤镜</span>
             <div class="enable-actions">
@@ -2094,8 +2096,6 @@ void main() {
                 ></label>
             </div>
         </details>
-        <div class="warnline"></div>
-        <div class="toast"></div>
         <div class="foot">
             <button type="button" data-act="reset">恢复默认</button>
             <button type="button" data-act="close">关闭面板</button>
